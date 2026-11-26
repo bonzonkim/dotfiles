@@ -23,7 +23,9 @@ require("lazy").setup({
   { "kyazdani42/nvim-web-devicons" },
   {
     "nvim-treesitter/nvim-treesitter",
-    build = ":TSUpdate"
+    branch = "main",
+    lazy = false,
+    build = ":TSUpdate",
   },
   { "lukas-reineke/indent-blankline.nvim" },
   { "williamboman/mason.nvim" },

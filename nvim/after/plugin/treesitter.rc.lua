@@ -1,5 +1,3 @@
-local status, ts = pcall(require, "nvim-treesitter.configs")
-if (not status) then return end
 vim.filetype.add({
   extension = {
     gotmpl = 'gotmpl',
@@ -11,28 +9,55 @@ vim.filetype.add({
   },
 })
 
-ts.setup {
-  highlight = {
-    enable = true,
-    disable = {},
-  },
-  indent = {
-    enable = true,
-    disable = {},
-  },
-  ensure_installed = {
-    "go",
-    "tsx",
-    "toml",
-    "php",
-    "python",
-    "json",
-    "yaml",
-    "css",
-    "html",
-    "lua"
-  },
+local languages = {
+  "go",
+  "tsx",
+  "toml",
+  "php",
+  "python",
+  "json",
+  "yaml",
+  "css",
+  "html",
+  "lua",
+  "markdown",
+  "markdown_inline",
 }
 
-local parser_config = require "nvim-treesitter.parsers".get_parser_configs()
-parser_config.tsx.filetype_to_parsername = { "javascript", "typescript.tsx" }
+require("nvim-treesitter").install(languages)
+
+-- Preserve the old TSX parser aliases with Neovim's native parser mapping.
+vim.treesitter.language.register("tsx", {
+  "javascript",
+  "typescript.tsx",
+  "javascriptreact",
+  "typescriptreact",
+})
+
+local enabled_filetypes = {
+  go = true,
+  javascript = true,
+  ["typescript.tsx"] = true,
+  javascriptreact = true,
+  typescriptreact = true,
+  toml = true,
+  php = true,
+  python = true,
+  json = true,
+  yaml = true,
+  css = true,
+  html = true,
+  lua = true,
+  markdown = true,
+}
+
+vim.api.nvim_create_autocmd("FileType", {
+  callback = function(event)
+    if not enabled_filetypes[event.match] then
+      return
+    end
+
+    vim.treesitter.start(event.buf)
+    vim.bo[event.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+  end,
+})
