@@ -129,6 +129,17 @@ switch_workspace = "prefix+shift+1..9"   # optional indexed binding, e.g. "prefi
 # command = "lazygit"
 # width = "80%"
 # height = "80%"
+[[keys.command]]
+key = "prefix+a"
+type = "plugin_action"
+command = "live-sync-panes.broadcast"
+description = "broadcast a command to all panes in this tab"
+
+[[keys.command]]
+key = "prefix+y"
+type = "plugin_action"
+command = "live-sync-panes.sync"
+description = "live-sync keystrokes to all panes in this tab"
 
 # Legacy indexed shortcut config is still parsed for compatibility.
 # Prefer switch_tab, switch_workspace, and focus_agent for new configs.
@@ -141,6 +152,7 @@ switch_workspace = "prefix+shift+1..9"   # optional indexed binding, e.g. "prefi
 # directory = "~/.herdr/worktrees"
 
 [ui]
+tab_bar_position = "bottom"
 # Sidebar width (auto-scaled based on workspace names, this sets the default)
 # sidebar_width = 26
 

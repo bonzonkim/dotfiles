@@ -13,40 +13,13 @@ end
 local current
 
 local function apply(mode)
-  if mode == current then
+  local scheme = mode == "light" and "witch-light" or "witch-dark"
+  if mode == current and vim.g.colors_name == scheme then
     return
   end
   current = mode
-  if mode == "light" then
-    vim.o.background = "light"
-    vim.cmd("colorscheme PaperColor")
-  else
-    vim.o.background = "dark"
-    vim.cmd("colorscheme tokyonight")
-  end
-end
-
-local ok, tokyonight = pcall(require, "tokyonight")
-if ok then
-  tokyonight.setup({
-    style = "night",
-    light_style = "day",
-    transparent = false,
-    terminal_colors = true,
-    styles = {
-      comments = { italic = true },
-      keywords = { italic = true },
-      functions = {},
-      variables = {},
-      sidebars = "dark",
-      floats = "dark",
-    },
-    sidebars = { "qf", "help" },
-    day_brightness = 0.3,
-    hide_inactive_statusline = false,
-    dim_inactive = false,
-    lualine_bold = false,
-  })
+  vim.o.background = mode
+  vim.cmd.colorscheme(scheme)
 end
 
 apply(read_mode())

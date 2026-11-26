@@ -45,7 +45,36 @@ require("lazy").setup({
       require("toggleterm").setup()
     end,
   },
-  { "folke/tokyonight.nvim" },
+  {
+    "folke/snacks.nvim",
+    priority = 1000,
+    lazy = false,
+    opts = {
+      bigfile = { enabled = true },
+      image = {
+        enabled = true,
+        -- Obsidian ![[x.png]] embeds live in the vault attachment folder, not next to the note
+        resolve = function(path, src)
+          local ok, api = pcall(require, "obsidian.api")
+          if not ok or src:match("^%a+://") or not api.path_is_note(path) then return nil end
+          local resolved = api.resolve_image_path(src)
+          if vim.uv.fs_stat(resolved) then return resolved end
+        end,
+      },
+    },
+  },
+  {
+    "sontungexpt/witch",
+    version = "2.1.0",
+    lazy = false,
+    priority = 1000,
+    opts = {
+      palette = "dark",
+      dim = {
+        enabled = false,
+      },
+    },
+  },
   { "rebelot/kanagawa.nvim" },
   { "tidalcycles/vim-tidal" },
   { "brenoprata10/nvim-highlight-colors" },
@@ -154,7 +183,9 @@ require("lazy").setup({
     opts = {
     },
   },
+  { "obsidian-nvim/obsidian.nvim", version = "*" },
   { "dimaportenko/telescope-simulators.nvim" },
+  { "sindrets/diffview.nvim", cmd = { "DiffviewOpen", "DiffviewFileHistory" } },
   --{
   --"bonzonkim/strudel.nvim",
   --build = "npm install --prefix osc-bridge",
@@ -202,15 +233,12 @@ require("lazy").setup({
     config = true,
   },
   {
-    "NLKNguyen/papercolor-theme"
-  },
-  {
     "olimorris/codecompanion.nvim",
     version = "^19.0.0",
     dependencies = { "nvim-lua/plenary.nvim", "nvim-treesitter/nvim-treesitter" },
   },
 },
 {
-  install = { colorscheme = { "tokyonight" } },
+  install = { colorscheme = { "witch-dark" } },
   checker = { enabled = false },
 })

@@ -3,11 +3,10 @@ if (not status) then return end
 
 local act = wezterm.action
 
--- nvim watches this file, so writing it here is what keeps both themes in sync
 local theme_state_file = wezterm.home_dir .. "/.local/state/theme-mode"
-local light_scheme = "Catppuccin Latte (Gogh)"
-local dark_scheme = "kanagawabones"
---local dark_scheme = "Tokyo Night Storm"
+wezterm.add_to_config_reload_watch_list(theme_state_file)
+local light_scheme = "Witch Light"
+local dark_scheme = "Witch Dark"
 
 local function read_mode()
   local f = io.open(theme_state_file, "r")
@@ -25,31 +24,54 @@ local function write_mode(mode)
   end
   if not f then
     wezterm.log_error("cannot write " .. theme_state_file)
-    return
+    return false
   end
   f:write(mode .. "\n")
   f:close()
+  return true
 end
 
 local function scheme_for(mode)
   return mode == "light" and light_scheme or dark_scheme
 end
 
-function Toggle_theme (window, pane)
-  local mode = read_mode() == "light" and "dark" or "light"
-  write_mode(mode)
+local function apply_scheme(window, mode)
   local overrides = window:get_config_overrides() or {}
-  overrides.color_scheme = scheme_for(mode)
+  local scheme = scheme_for(mode)
+  if overrides.color_scheme == scheme then return end
+  overrides.color_scheme = scheme
   window:set_config_overrides(overrides)
 end
 
--- toggle light/dark scheme with CTRL+q
-wezterm.on("toggle-dark-mode", function(window,pane)
-  Toggle_theme(window, pane)
+wezterm.on("toggle-dark-mode", function(window)
+  local mode = read_mode() == "light" and "dark" or "light"
+  if write_mode(mode) then apply_scheme(window, mode) end
+end)
+
+wezterm.on("window-config-reloaded", function(window)
+  apply_scheme(window, read_mode())
 end)
 
 return {
   color_scheme = scheme_for(read_mode()),
+  color_schemes = {
+    [dark_scheme] = {
+      background = "#161f31",
+      foreground = "#c9d8ee",
+      cursor_bg = "#c9d8ee",
+      cursor_fg = "#161f31",
+      ansi = { "#000000", "#dc4154", "#5bcf75", "#f0a421", "#50bcef", "#da87ea", "#7dcfff", "#c9d8ee" },
+      brights = { "#596683", "#ff5874", "#4ad860", "#ffc021", "#629df2", "#ff3483", "#90d2fa", "#a9bad6" },
+    },
+    [light_scheme] = {
+      background = "#f3f4f6",
+      foreground = "#1f2937",
+      cursor_bg = "#1d4ed8",
+      cursor_fg = "#f3f4f6",
+      ansi = { "#1f2937", "#be123c", "#15803d", "#a16207", "#1d4ed8", "#6d28d9", "#0e7490", "#e5e7eb" },
+      brights = { "#6b7280", "#e11d48", "#16a34a", "#ca8a04", "#2563eb", "#7c3aed", "#0891b2", "#f9fafb" },
+    },
+  },
   enable_tab_bar = false,
   font = wezterm.font("MesloLGS Nerd Font", {weight="Bold", stretch="Normal", style="Normal"}),
   font_size = 18.0,
