@@ -5,8 +5,10 @@ local act = wezterm.action
 
 local theme_state_file = wezterm.home_dir .. "/.local/state/theme-mode"
 wezterm.add_to_config_reload_watch_list(theme_state_file)
-local light_scheme = "Witch Light"
-local dark_scheme = "Witch Dark"
+local light_scheme = "Builtin Solarized Light"
+local dark_scheme = "Builtin Solarized Dark"
+local claude_settings_file = wezterm.home_dir .. "/.claude/settings.json"
+local codex_config_file = wezterm.home_dir .. "/.codex/config.toml"
 
 local function read_mode()
   local f = io.open(theme_state_file, "r")
@@ -35,6 +37,45 @@ local function scheme_for(mode)
   return mode == "light" and light_scheme or dark_scheme
 end
 
+local function update_file(path, transform)
+  local f = io.open(path, "r")
+  if not f then return end
+  local content = f:read("*a")
+  f:close()
+
+  local updated = transform(content)
+  if updated == content then return end
+
+  f = io.open(path, "w")
+  if not f then
+    wezterm.log_error("cannot write " .. path)
+    return
+  end
+  f:write(updated)
+  f:close()
+end
+
+local function sync_cli_themes(mode)
+  local claude_theme = mode == "light" and "light" or "dark"
+  local codex_theme = mode == "light" and "solarized-light" or "solarized-dark"
+
+  update_file(claude_settings_file, function(content)
+    return (content:gsub('("theme"%s*:%s*")[^"]+(")', "%1" .. claude_theme .. "%2", 1))
+  end)
+
+  update_file(codex_config_file, function(content)
+    local in_tui = false
+    return (content:gsub("[^\n]*\n?", function(line)
+      local section = line:match("^%s*%[([^]]+)%]")
+      if section then in_tui = section == "tui" end
+      if in_tui then
+        line = line:gsub('^(%s*theme%s*=%s*")[^"]+(")', "%1" .. codex_theme .. "%2", 1)
+      end
+      return line
+    end))
+  end)
+end
+
 local function apply_scheme(window, mode)
   local overrides = window:get_config_overrides() or {}
   local scheme = scheme_for(mode)
@@ -45,33 +86,22 @@ end
 
 wezterm.on("toggle-dark-mode", function(window)
   local mode = read_mode() == "light" and "dark" or "light"
-  if write_mode(mode) then apply_scheme(window, mode) end
+  if write_mode(mode) then
+    sync_cli_themes(mode)
+    apply_scheme(window, mode)
+  end
 end)
 
 wezterm.on("window-config-reloaded", function(window)
-  apply_scheme(window, read_mode())
+  local mode = read_mode()
+  sync_cli_themes(mode)
+  apply_scheme(window, mode)
 end)
+
+sync_cli_themes(read_mode())
 
 return {
   color_scheme = scheme_for(read_mode()),
-  color_schemes = {
-    [dark_scheme] = {
-      background = "#161f31",
-      foreground = "#c9d8ee",
-      cursor_bg = "#c9d8ee",
-      cursor_fg = "#161f31",
-      ansi = { "#000000", "#dc4154", "#5bcf75", "#f0a421", "#50bcef", "#da87ea", "#7dcfff", "#c9d8ee" },
-      brights = { "#596683", "#ff5874", "#4ad860", "#ffc021", "#629df2", "#ff3483", "#90d2fa", "#a9bad6" },
-    },
-    [light_scheme] = {
-      background = "#f3f4f6",
-      foreground = "#1f2937",
-      cursor_bg = "#1d4ed8",
-      cursor_fg = "#f3f4f6",
-      ansi = { "#1f2937", "#be123c", "#15803d", "#a16207", "#1d4ed8", "#6d28d9", "#0e7490", "#e5e7eb" },
-      brights = { "#6b7280", "#e11d48", "#16a34a", "#ca8a04", "#2563eb", "#7c3aed", "#0891b2", "#f9fafb" },
-    },
-  },
   enable_tab_bar = false,
   font = wezterm.font("MesloLGS Nerd Font", {weight="Bold", stretch="Normal", style="Normal"}),
   font_size = 18.0,
