@@ -107,6 +107,10 @@ in
   # Upstream binary needs Homebrew pcre2, the nixpkgs build does not
   xdg.dataFile."nvim/nix/codesnap.nvim".source = pkgs.vimPlugins.codesnap-nvim;
 
+  home.activation.defaultBrowser = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    run ${pkgs.defaultBrowser}/bin/defaultbrowser browser
+    '';
+
   home.file = {
     ".spaceshiprc.zsh" = link ".spaceshiprc.zsh";
     ".tmux.conf" = link ".tmux.conf";
