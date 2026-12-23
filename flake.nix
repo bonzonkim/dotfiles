@@ -24,6 +24,7 @@
         modules = [
           ./nix/darwin.nix
           ./nix/homebrew.nix
+          ./nix/macos.nix
           home-manager.darwinModules.home-manager
           {
             home-manager = {
