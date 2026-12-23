@@ -78,6 +78,7 @@ in
     # Development
     actionlint
     asdf-vm
+    bun
     cocoapods
     lua
     pipx
@@ -102,6 +103,9 @@ in
     "wezterm"
     "yabai"
   ] link;
+
+  # Upstream binary needs Homebrew pcre2, the nixpkgs build does not
+  xdg.dataFile."nvim/nix/codesnap.nvim".source = pkgs.vimPlugins.codesnap-nvim;
 
   home.file = {
     ".spaceshiprc.zsh" = link ".spaceshiprc.zsh";

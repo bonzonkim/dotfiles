@@ -29,5 +29,8 @@
     ];
   };
 
+  # sketchybar takes the place of the menu bar
+  system.defaults.NSGlobalDomain._HIHideMenuBar = true;
+
   system.stateVersion = 7;
 }
